@@ -1,0 +1,17 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: '0 9 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping IronLog Supabase
+        run: |
+          curl -fsS "https://usxswhhtcmlkbbvhzgpr.supabase.co/rest/v1/ironlog_data?select=updated_at&limit=1" \
+            -H "apikey: sb_publishable_j4tFazhKl3d5NEmGWztXAQ_TyJyOKn9"
+          echo ""
+          echo "Supabase is awake!"
