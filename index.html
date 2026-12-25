@@ -17,12 +17,12 @@
     :root {
       --bg: #0d0f12;
       --card: #16191f;
-      --lime: #ff5a00;
---lime-dim: rgba(255, 90, 0, 0.16);
+      --card-2: #1e222b;
+      --border: #282e3a;
       --text: #f3f5f7;
       --muted: #8e98a8;
       --lime: #ff5a00;
-      --lime-dim: rgba(198, 255, 0, 0.14);
+      --lime-dim: rgba(255, 90, 0, 0.16);
       --green: #22c55e;
       --green-dim: rgba(34, 197, 94, 0.16);
       --yellow: #facc15;
@@ -39,31 +39,34 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      min-height: 100%;
-      overscroll-behavior-y: none;
     }
 
     body {
-      padding-top: calc(58px + var(--safe-top));
-      padding-bottom: calc(124px + var(--safe-bottom));
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
     }
 
     /* Top Header */
     .topbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      flex-shrink: 0;
+      position: relative;
       z-index: 50;
-      background: rgba(13, 15, 18, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(13, 15, 18, 0.96);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + var(--safe-top)) 14px 10px;
       display: flex;
@@ -148,11 +151,21 @@
       color: #0d0f12;
     }
 
+    /* Scrollable Main Area */
+    .app-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
     /* Container */
     .app {
       max-width: 600px;
       margin: 0 auto;
-      padding: 12px 14px 20px;
+      padding: 12px 14px 28px;
     }
 
     .view {
@@ -193,7 +206,7 @@
 
     .notice-box {
       background: var(--lime-dim);
-      border: 1px solid rgba(198, 255, 0, 0.35);
+      border: 1px solid rgba(255, 90, 0, 0.35);
       color: var(--lime);
       border-radius: 11px;
       padding: 9px 11px;
@@ -508,7 +521,7 @@
 
     .timer-bar.running {
       border-color: var(--lime);
-      background: rgba(198, 255, 0, 0.08);
+      background: rgba(255, 90, 0, 0.08);
     }
 
     .timer-time {
@@ -595,7 +608,7 @@
     }
 
     .set-row.done {
-      background: rgba(198, 255, 0, 0.08);
+      background: rgba(255, 90, 0, 0.08);
     }
 
     .set-num {
@@ -628,7 +641,7 @@
     }
 
     .set-row.done .num-input {
-      border-color: rgba(198, 255, 0, 0.35);
+      border-color: rgba(255, 90, 0, 0.35);
     }
 
     .check-btn {
@@ -801,29 +814,16 @@
       border-color: var(--lime);
     }
 
-    /* Bottom Navigation — lifted above iOS Safari floating bar */
+    /* Bottom Navigation — pinned in flex App Shell (immune to iOS keyboard bug) */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      flex-shrink: 0;
+      position: relative;
       z-index: 50;
-      background: rgba(13, 15, 18, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: #0d0f12;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 10px 6px calc(38px + var(--safe-bottom));
-    }
-
-    @media (display-mode: standalone) {
-      body {
-        padding-bottom: calc(92px + var(--safe-bottom));
-      }
-      .bottom-nav {
-        padding: 8px 6px calc(12px + var(--safe-bottom));
-      }
+      padding: 8px 6px calc(10px + var(--safe-bottom));
     }
 
     .nav-btn {
@@ -992,19 +992,21 @@
 
   <div class="toast" id="toast"></div>
 
-  <main class="app">
-    <!-- VIEW 1: CALENDAR -->
-    <section class="view active" id="view-calendar"></section>
+  <div class="app-scroll" id="appScroll">
+    <main class="app">
+      <!-- VIEW 1: CALENDAR -->
+      <section class="view active" id="view-calendar"></section>
 
-    <!-- VIEW 2: GYM -->
-    <section class="view" id="view-gym"></section>
+      <!-- VIEW 2: GYM -->
+      <section class="view" id="view-gym"></section>
 
-    <!-- VIEW 3: PROGRESS -->
-    <section class="view" id="view-progress"></section>
+      <!-- VIEW 3: PROGRESS -->
+      <section class="view" id="view-progress"></section>
 
-    <!-- VIEW 4: SETTINGS -->
-    <section class="view" id="view-settings"></section>
-  </main>
+      <!-- VIEW 4: SETTINGS -->
+      <section class="view" id="view-settings"></section>
+    </main>
+  </div>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
@@ -2143,7 +2145,27 @@ function switchTab(tab) {
     b.classList.toggle('active', b.dataset.tab === tab);
   });
   renderCurrentView();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  const scroller = document.getElementById('appScroll');
+  if (scroller) scroller.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+/* iOS Safari / PWA keyboard viewport safety reset */
+document.addEventListener('focusout', (e) => {
+  if (e.target && e.target.matches('input, textarea, select')) {
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+    }, 80);
+  }
+});
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    const active = document.activeElement;
+    if (!active || !active.matches('input, textarea, select')) {
+      window.scrollTo(0, 0);
+    }
+  });
 }
 
 function goToCloudSettings() {
