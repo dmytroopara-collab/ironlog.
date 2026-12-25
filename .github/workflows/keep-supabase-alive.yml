@@ -11,7 +11,20 @@ jobs:
     steps:
       - name: Ping IronLog Supabase
         run: |
-          curl -fsS "https://usxswhhtcmlkbbvhzgpr.supabase.co/rest/v1/ironlog_data?select=updated_at&limit=1" \
-            -H "apikey: sb_publishable_j4tFazhKl3d5NEmGWztXAQ_TyJyOKn9"
-          echo ""
-          echo "Supabase is awake!"
+          HEALTH_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "https://usxswhhtcmlkbbvhzgpr.supabase.co/auth/v1/health" \
+            -H "apikey: sb_publishable_j4tFazhKl3d5NEmGWztXAQ_TyJyOKn9")
+          echo "Auth health HTTP status: $HEALTH_STATUS"
+
+          REST_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "https://usxswhhtcmlkbbvhzgpr.supabase.co/rest/v1/ironlog_data?select=updated_at&limit=1" \
+            -H "apikey: sb_publishable_j4tFazhKl3d5NEmGWztXAQ_TyJyOKn9")
+          echo "REST API HTTP status: $REST_STATUS"
+
+          if [ "$HEALTH_STATUS" = "200" ] || [ "$REST_STATUS" = "200" ] || [ "$REST_STATUS" = "401" ] || [ "$REST_STATUS" = "403" ]; then
+            echo "Supabase is awake!"
+            exit 0
+          else
+            echo "Supabase did not respond as expected."
+            exit 1
+          fi
