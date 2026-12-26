@@ -509,13 +509,14 @@
     /* Rest Timer Bar */
     .timer-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 9px 11px;
       margin-top: 10px;
     }
 
@@ -533,7 +534,79 @@
 
     .timer-controls {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .timer-adj-btn {
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 9px;
+      width: auto;
+    }
+
+    /* Personal Records (PR) */
+    .pr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--lime-dim);
+      border: 1px solid rgba(255, 90, 0, 0.45);
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .pr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .pr-row:active,
+    .pr-row.active-pr {
+      border-color: rgba(255, 90, 0, 0.45);
+    }
+
+    .pr-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .pr-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pr-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--lime);
+      white-space: nowrap;
+      text-align: right;
     }
 
     /* Exercise Card */
@@ -1138,6 +1211,14 @@ const I18N = {
     startDateLabel: 'Дата старта Круга 1 (понедельник лёгкой недели):',
     settingsTimer: 'Таймер отдыха',
     autoTimer: 'Запускать таймер автоматически после галочки ✓',
+    soundTimer: 'Звуковой сигнал по окончании отдыха',
+    testSoundBtn: '🔊 Проверить звук',
+    prBoardTitle: '🏆 Доска личных рекордов (PR)',
+    prBoardHint: 'Нажми на упражнение, чтобы открыть его график',
+    prEmpty: 'Запиши первую тренировку с весами — здесь появятся твои лучшие рекорды.',
+    prNewToast: '🏆 Новый рекорд!',
+    prSavedCount: 'Новых рекордов:',
+    prTag: '🏆 PR',
     programEditor: 'Редактор программы',
     resetProgram: 'Сбросить программу по умолчанию',
     resetConfirm: 'Вернуть исходный список упражнений?',
@@ -1246,6 +1327,14 @@ const I18N = {
     startDateLabel: 'Začátek Cyklu 1 (pondělí lehkého týdne):',
     settingsTimer: 'Časovač pauzy',
     autoTimer: 'Spustit pauzu automaticky po odškrtnutí ✓',
+    soundTimer: 'Zvukový signál po skončení pauzy',
+    testSoundBtn: '🔊 Otestovat zvuk',
+    prBoardTitle: '🏆 Osobní rekordy (PR)',
+    prBoardHint: 'Klepnutím na cvik otevřeš jeho graf',
+    prEmpty: 'Ulož první trénink s váhami a zobrazí se zde tvoje osobní rekordy.',
+    prNewToast: '🏆 Nový rekord!',
+    prSavedCount: 'Nových rekordů:',
+    prTag: '🏆 PR',
     programEditor: 'Editor programu',
     resetProgram: 'Obnovit výchozí program',
     resetConfirm: 'Obnovit původní seznam cviků?',
@@ -1800,6 +1889,7 @@ function createDefaultState() {
     cycleStartDate: '2026-12-14',
     timerDuration: 90,
     autoTimer: true,
+    soundTimer: true,
     program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
     customExercises: {},
     history: [],
@@ -2102,9 +2192,120 @@ let ui = {
 /* Rest Timer State */
 let timer = {
   remaining: state.timerDuration,
+  endTime: null,
   interval: null,
   running: false
 };
+
+/* Web Audio API (iOS Safari / PWA safe unlock & chimes) */
+let audioCtx = null;
+
+function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playTone(freq, startOffset, duration, gainPeak = 0.24, type = 'sine') {
+  const ctx = unlockAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  } catch (e) {}
+}
+
+function playTimerBeep(force = false) {
+  if (!force && state.soundTimer === false) return;
+  // Crisp triple gym beep (880Hz -> 880Hz -> 1320Hz)
+  playTone(880, 0.00, 0.14, 0.26, 'triangle');
+  playTone(880, 0.19, 0.14, 0.26, 'triangle');
+  playTone(1320, 0.38, 0.28, 0.30, 'triangle');
+}
+
+function playPrChime() {
+  if (state.soundTimer === false) return;
+  // Short celebratory ascending chord (C5 -> E5 -> G5 -> C6)
+  playTone(523.25, 0.00, 0.12, 0.18, 'sine');
+  playTone(659.25, 0.10, 0.12, 0.18, 'sine');
+  playTone(783.99, 0.20, 0.14, 0.20, 'sine');
+  playTone(1046.50, 0.31, 0.30, 0.24, 'triangle');
+}
+
+function testTimerSound() {
+  unlockAudio();
+  playTimerBeep(true);
+}
+
+/* Personal Records (PR) Helpers */
+function getHistoricalMaxWeight(exId, excludeDateISO) {
+  let maxW = 0;
+  for (const h of state.history) {
+    if (excludeDateISO && h.date === excludeDateISO) continue;
+    const ex = h.exercises.find(e => e.id === exId);
+    if (!ex) continue;
+    for (const s of ex.sets) {
+      if (s.done || parseNum(s.r) > 0) {
+        const w = parseNum(s.w);
+        if (w > maxW) maxW = w;
+      }
+    }
+  }
+  return maxW;
+}
+
+function getAllTimePRs() {
+  const bestMap = new Map();
+  const sorted = [...state.history].sort((a, b) => a.date.localeCompare(b.date));
+  for (const h of sorted) {
+    for (const ex of (h.exercises || [])) {
+      for (const s of (ex.sets || [])) {
+        if (!(s.done || parseNum(s.r) > 0)) continue;
+        const w = parseNum(s.w);
+        const r = parseNum(s.r);
+        if (w <= 0) continue;
+        const cur = bestMap.get(ex.id);
+        if (!cur || w > cur.weight || (w === cur.weight && r > cur.reps)) {
+          bestMap.set(ex.id, {
+            id: ex.id,
+            weight: w,
+            reps: r,
+            date: h.date,
+            phase: h.phase || 'light'
+          });
+        }
+      }
+    }
+  }
+  return Array.from(bestMap.values()).sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id));
+}
+
+function selectPrExercise(exId) {
+  ui.progressExId = exId;
+  renderProgress();
+  setTimeout(() => {
+    const el = document.getElementById('progressChartCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 40);
+}
 
 function t() {
   return I18N[state.lang] || I18N.ru;
@@ -2494,13 +2695,24 @@ function onSetInput(exIdx, setIdx, field, value) {
 }
 
 function toggleSetDone(exIdx, setIdx) {
+  unlockAudio();
   const draft = state.drafts[ui.gymDate];
   if (!draft || !draft.exercises[exIdx] || !draft.exercises[exIdx].sets[setIdx]) return;
-  const s = draft.exercises[exIdx].sets[setIdx];
+  const ex = draft.exercises[exIdx];
+  const s = ex.sets[setIdx];
   s.done = !s.done;
   saveState();
-  if (s.done && state.autoTimer) {
-    startTimer(state.timerDuration);
+
+  if (s.done) {
+    const w = parseNum(s.w);
+    const prevMax = getHistoricalMaxWeight(ex.id, ui.gymDate);
+    if (w > 0 && prevMax > 0 && w > prevMax) {
+      playPrChime();
+      showToast(`${t().prNewToast} ${w} ${t().kg}`);
+    }
+    if (state.autoTimer) {
+      startTimer(state.timerDuration);
+    }
   }
   renderGym();
 }
@@ -2564,6 +2776,17 @@ function finishWorkout() {
     exercises: JSON.parse(JSON.stringify(draft.exercises))
   };
 
+  let newPrCount = 0;
+  draft.exercises.forEach(ex => {
+    const prevMax = getHistoricalMaxWeight(ex.id, ui.gymDate);
+    if (prevMax <= 0) return;
+    const sessionMax = ex.sets.reduce((m, s) => {
+      if (s.done || parseNum(s.r) > 0) return Math.max(m, parseNum(s.w));
+      return m;
+    }, 0);
+    if (sessionMax > prevMax) newPrCount++;
+  });
+
   const existingIdx = state.history.findIndex(h => h.date === ui.gymDate);
   if (existingIdx >= 0) {
     state.history[existingIdx] = record;
@@ -2572,42 +2795,70 @@ function finishWorkout() {
   }
   state.history.sort((a, b) => b.date.localeCompare(a.date));
   saveState(true);
-  showToast('✓ ' + tr.workoutSaved);
+  if (newPrCount > 0) {
+    playPrChime();
+    showToast(`🏆 ${tr.workoutSaved} ${tr.prSavedCount} ${newPrCount}`);
+  } else {
+    showToast('✓ ' + tr.workoutSaved);
+  }
   renderGym();
 }
 
 /* Timer Logic */
 function formatSec(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const safe = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 function startTimer(seconds) {
+  unlockAudio();
   clearInterval(timer.interval);
   if (typeof seconds === 'number') timer.remaining = seconds;
   if (timer.remaining <= 0) timer.remaining = state.timerDuration;
+  timer.endTime = Date.now() + timer.remaining * 1000;
   timer.running = true;
   updateTimerUI();
 
   timer.interval = setInterval(() => {
-    timer.remaining--;
-    if (timer.remaining <= 0) {
+    const left = Math.ceil((timer.endTime - Date.now()) / 1000);
+    if (left <= 0) {
       clearInterval(timer.interval);
       timer.running = false;
+      timer.endTime = null;
       timer.remaining = 0;
       updateTimerUI();
+      playTimerBeep();
       showToast('⏱ ' + t().timerDone);
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     } else {
+      timer.remaining = left;
       updateTimerUI();
     }
-  }, 1000);
+  }, 250);
+}
+
+function adjustTimer(deltaSec) {
+  unlockAudio();
+  if (timer.running && timer.endTime) {
+    const left = Math.max(5, Math.ceil((timer.endTime - Date.now()) / 1000) + deltaSec);
+    timer.remaining = left;
+    timer.endTime = Date.now() + left * 1000;
+  } else {
+    timer.remaining = Math.max(15, timer.remaining + deltaSec);
+  }
+  updateTimerUI();
 }
 
 function toggleTimer() {
+  unlockAudio();
   if (timer.running) {
     clearInterval(timer.interval);
+    if (timer.endTime) {
+      timer.remaining = Math.max(0, Math.ceil((timer.endTime - Date.now()) / 1000));
+    }
+    timer.endTime = null;
     timer.running = false;
     updateTimerUI();
   } else {
@@ -2618,6 +2869,7 @@ function toggleTimer() {
 function resetTimer() {
   clearInterval(timer.interval);
   timer.running = false;
+  timer.endTime = null;
   timer.remaining = state.timerDuration;
   updateTimerUI();
 }
@@ -2695,10 +2947,12 @@ function renderGym() {
       </div>
     `).join('');
 
+    const prevMaxW = getHistoricalMaxWeight(ex.id, ui.gymDate);
+    const hasSessionPr = prevMaxW > 0 && ex.sets.some(s => s.done && parseNum(s.w) > prevMaxW);
     return `
       <div class="ex-card">
         <div class="ex-head">
-          <div class="ex-name">${esc(getExerciseName(ex.id))}</div>
+          <div class="ex-name">${esc(getExerciseName(ex.id))}${hasSessionPr ? ` <span class="pr-badge">${tr.prTag}</span>` : ''}</div>
           <div class="ex-actions">
             <button class="icon-btn" title="Technique" onclick="openTechModal('${esc(ex.id)}')">?</button>
             <button class="icon-btn" title="Remove" onclick="removeGymExercise(${exIdx})">✕</button>
@@ -2749,11 +3003,13 @@ function renderGym() {
       </div>
 
       <div class="timer-bar ${timer.running ? 'running' : ''}" id="timerBar">
-        <div>
-          <span class="muted" style="font-size:12px; margin-right:6px;">⏱ ${tr.restTimer}:</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="muted" style="font-size:12px;">⏱ ${tr.restTimer}:</span>
           <span class="timer-time" id="timerDisplay">${formatSec(timer.remaining)}</span>
         </div>
         <div class="timer-controls">
+          <button class="btn btn-secondary timer-adj-btn" onclick="adjustTimer(-15)">−15s</button>
+          <button class="btn btn-secondary timer-adj-btn" onclick="adjustTimer(30)">+30s</button>
           <button class="btn btn-secondary btn-sm" id="timerToggleBtn" onclick="toggleTimer()">${timer.running ? '❚❚' : tr.start}</button>
           <button class="btn btn-secondary btn-sm" onclick="resetTimer()">${tr.reset}</button>
         </div>
@@ -3004,6 +3260,25 @@ function renderProgress() {
       }).join('')
     : `<div class="card muted" style="text-align:center;">${tr.noHistory}</div>`;
 
+  const prs = getAllTimePRs();
+  const prBoardHtml = prs.length
+    ? `<div class="muted" style="font-size:12px; margin-bottom:10px;">${tr.prBoardHint}</div>
+       <div class="pr-list">
+         ${prs.map(p => `
+           <div class="pr-row ${ui.progressExId === p.id ? 'active-pr' : ''}" onclick="selectPrExercise('${esc(p.id)}')">
+             <div style="min-width:0;">
+               <div class="pr-name">${esc(getExerciseName(p.id))}</div>
+               <div class="pr-meta">
+                 <span class="dot dot-${p.phase}"></span>
+                 <span>${formatDateDMY(p.date)}</span>
+               </div>
+             </div>
+             <div class="pr-val">${p.weight} ${tr.kg}${p.reps > 0 ? ` × ${p.reps}` : ''}</div>
+           </div>
+         `).join('')}
+       </div>`
+    : `<div class="muted" style="text-align:center; padding:8px 4px;">${tr.prEmpty}</div>`;
+
   container.innerHTML = `
     <div class="stats-grid">
       <div class="stat-box">
@@ -3021,6 +3296,11 @@ function renderProgress() {
     </div>
 
     <div class="card">
+      <div class="section-title" style="margin-bottom:6px;">${tr.prBoardTitle}</div>
+      ${prBoardHtml}
+    </div>
+
+    <div class="card" id="progressChartCard">
       <div class="section-title" style="margin-bottom:10px;">${tr.progressChart}</div>
       <select class="select-input" onchange="setProgressExercise(this.value)">${exOptions}</select>
       <div class="filter-pills">
@@ -3064,6 +3344,15 @@ function setTimerDuration(sec) {
 function toggleAutoTimer(checked) {
   state.autoTimer = checked;
   saveState();
+}
+
+function toggleSoundTimer(checked) {
+  state.soundTimer = checked;
+  saveState();
+  if (checked) {
+    unlockAudio();
+    playTimerBeep(true);
+  }
 }
 
 function selectEditProgramDay(day) {
@@ -3223,11 +3512,17 @@ function renderSettings() {
             onclick="setTimerDuration(${sec})">${sec}s</button>
         `).join('')}
       </div>
-      <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer; margin-bottom:10px;">
         <input type="checkbox" style="width:18px; height:18px; accent-color:var(--lime);"
           ${state.autoTimer ? 'checked' : ''} onchange="toggleAutoTimer(this.checked)">
         <span>${tr.autoTimer}</span>
       </label>
+      <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer; margin-bottom:10px;">
+        <input type="checkbox" style="width:18px; height:18px; accent-color:var(--lime);"
+          ${state.soundTimer !== false ? 'checked' : ''} onchange="toggleSoundTimer(this.checked)">
+        <span>${tr.soundTimer}</span>
+      </label>
+      <button class="btn btn-secondary btn-sm" onclick="testTimerSound()">${tr.testSoundBtn}</button>
     </div>
 
     <div class="card">
