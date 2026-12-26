@@ -638,6 +638,50 @@
       flex-shrink: 0;
     }
 
+    .icon-btn.has-note {
+      border-color: rgba(255, 90, 0, 0.55);
+      background: var(--lime-dim);
+      color: var(--lime);
+    }
+
+    .setup-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      background: rgba(255, 90, 0, 0.10);
+      border: 1px solid rgba(255, 90, 0, 0.30);
+      border-radius: 9px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .setup-note-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .setup-note-edit .text-input {
+      padding: 7px 10px;
+      font-size: 16px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-fill-all {
+      margin-top: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-color: rgba(255, 90, 0, 0.40);
+      color: var(--text);
+    }
+
     .prev-hint {
       font-size: 12px;
       color: var(--muted);
@@ -1044,6 +1088,140 @@
 
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
+
+    /* ===================== NEW YEAR MODE (TEMPORARY) ===================== */
+    .ny-snow {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    body.ny-active .ny-snow {
+      display: block;
+    }
+
+    .ny-flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: nyFall var(--dur, 10s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes nyFall {
+      0% {
+        transform: translate3d(0, -10px, 0);
+        opacity: 0;
+      }
+      10% {
+        opacity: var(--op, 0.55);
+      }
+      85% {
+        opacity: var(--op, 0.55);
+      }
+      100% {
+        transform: translate3d(var(--drift, 24px), 102vh, 0);
+        opacity: 0;
+      }
+    }
+
+    /* Subtle festive fairy lights along topbar bottom edge */
+    .ny-garland {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 10px;
+      pointer-events: none;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+      z-index: 52;
+    }
+
+    body.ny-active .ny-garland {
+      display: flex;
+    }
+
+    .ny-bulb {
+      width: 5px;
+      height: 7px;
+      border-radius: 50% 50% 60% 60%;
+      background: var(--bulb-c, #ff5a00);
+      box-shadow: 0 0 6px var(--bulb-c, #ff5a00), 0 0 12px var(--bulb-c, #ff5a00);
+      opacity: 0.9;
+      animation: nyTwinkle 2.6s ease-in-out var(--tw-d, 0s) infinite alternate;
+    }
+
+    @keyframes nyTwinkle {
+      0% { opacity: 0.38; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Mini Santa hat on the "F" of FERROSET */
+    .brand {
+      position: relative;
+    }
+
+    .ny-hat {
+      display: none;
+      position: absolute;
+      top: -9px;
+      left: -6px;
+      width: 19px;
+      height: 16px;
+      pointer-events: none;
+      transform: rotate(-16deg);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+    }
+
+    body.ny-active .ny-hat {
+      display: block;
+    }
+
+    /* Compact festive banner in Calendar */
+    .ny-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(255, 90, 0, 0.14) 0%, rgba(250, 204, 21, 0.08) 55%, rgba(22, 25, 31, 0.95) 100%);
+      border: 1px solid rgba(255, 90, 0, 0.34);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .ny-banner-title {
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .ny-banner-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ny-banner-badge {
+      background: var(--lime-dim);
+      border: 1px solid rgba(255, 90, 0, 0.45);
+      color: var(--lime);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1051,6 +1229,12 @@
   <!-- Top Header -->
   <header class="topbar">
     <div class="brand">
+      <svg class="ny-hat" viewBox="0 0 24 20" aria-hidden="true">
+        <path d="M4 14 C6 5, 13 2, 20 5 C17 7, 15 10, 15 14 Z" fill="#ff5a00"/>
+        <path d="M4 14 C6 6, 12 3, 18 5 C15 6, 13 9, 13 14 Z" fill="#ef4444"/>
+        <rect x="2.5" y="13" width="14" height="3.6" rx="1.8" fill="#f3f5f7"/>
+        <circle cx="20.5" cy="5.5" r="2.6" fill="#f3f5f7"/>
+      </svg>
       <img class="brand-logo" src="data:image/png;base64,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" alt="FERROSET">
     </div>
     <div class="topbar-right">
@@ -1060,7 +1244,10 @@
         <button class="lang-btn" id="langCzBtn" onclick="setLang('cz')">CZ</button>
       </div>
     </div>
+    <div class="ny-garland" id="nyGarland" aria-hidden="true"></div>
   </header>
+
+  <div class="ny-snow" id="nySnow" aria-hidden="true"></div>
 
   <div class="toast" id="toast"></div>
 
@@ -1189,6 +1376,14 @@ const I18N = {
     prevFirst: 'Первый круг — задай базовый вес',
     goalBeat: '↑ Цель: выше прошлого круга',
     fillPrev: 'Подставить веса',
+    fillAllPrev: '⚡ Подставить веса для всей тренировки',
+    fillAllDone: '⚡ Веса подставлены',
+    fillAllEmpty: 'Нет пустых полей или прошлых весов',
+    exCountShort: 'упр.',
+    setupNoteTitle: 'Настройка тренажёра',
+    setupNotePlaceholder: 'Напр.: сиденье 4, упор 2, узкий хват...',
+    setupNoteSaved: 'Памятка сохранена',
+    setupNoteCleared: 'Памятка удалена',
     youtubeBtn: 'Смотреть технику на YouTube',
     gifHintPrefix: 'Место для гифки в GitHub:',
     workoutDayLabel: 'Программа дня',
@@ -1205,6 +1400,16 @@ const I18N = {
     deleteConfirm: 'Удалить эту запись из истории?',
     deleteBtn: 'Удалить',
     settingsLang: 'Язык интерфейса и упражнений',
+    nyTitle: 'Новогоднее оформление',
+    nyToggle: '🎄 Снег, гирлянда и новогодний режим',
+    nyCountdownTitle: 'Новогодний режим FERROSET',
+    nyCountdownSub: 'Железо не ждёт праздников — держим ритм!',
+    nyDaysLeft: 'До 2027:',
+    nyDayShort: 'дн.',
+    nyEve: 'Сегодня Новый год! 🥂',
+    nyHappyTitle: 'С Новым 2027 годом! 🎄',
+    nyHappySub: 'Пусть растут веса, техника будет чистой, а суставы — стальными!',
+    nyHappyBadge: '2027 🔥',
     settingsPeriod: 'Настройка 3-недельной периодизации',
     settingsPeriodDesc: 'Выбери, какая неделя идёт прямо сейчас, или укажи точную дату старта Круга 1.',
     nowIs: 'Сейчас у меня:',
@@ -1305,6 +1510,14 @@ const I18N = {
     prevFirst: 'První cyklus — nastav základní váhu',
     goalBeat: '↑ Cíl: překonat minulý cyklus',
     fillPrev: 'Vyplnit váhy',
+    fillAllPrev: '⚡ Vyplnit váhy pro celý trénink',
+    fillAllDone: '⚡ Váhy vyplněny',
+    fillAllEmpty: 'Žádná prázdná pole nebo historie',
+    exCountShort: 'cv.',
+    setupNoteTitle: 'Nastavení stroje',
+    setupNotePlaceholder: 'Např.: sedadlo 4, opěrka 2, úzký úchop...',
+    setupNoteSaved: 'Poznámka uložena',
+    setupNoteCleared: 'Poznámka smazána',
     youtubeBtn: 'Zobrazit techniku na YouTube',
     gifHintPrefix: 'Soubor pro vlastní GIF na GitHubu:',
     workoutDayLabel: 'Tréninkový den',
@@ -1321,6 +1534,16 @@ const I18N = {
     deleteConfirm: 'Smazat tento trénink z historie?',
     deleteBtn: 'Smazat',
     settingsLang: 'Jazyk rozhraní a cviků',
+    nyTitle: 'Novoroční režim',
+    nyToggle: '🎄 Sníh, světýlka a sváteční režim',
+    nyCountdownTitle: 'Sváteční režim FERROSET',
+    nyCountdownSub: 'Železo nečeká na svátky — držíme tempo!',
+    nyDaysLeft: 'Do 2027:',
+    nyDayShort: 'd.',
+    nyEve: 'Dnes je Silvestr! 🥂',
+    nyHappyTitle: 'Šťastný nový rok 2027! 🎄',
+    nyHappySub: 'Ať váhy rostou, technika drží a klouby jsou ze železa!',
+    nyHappyBadge: '2027 🔥',
     settingsPeriod: 'Nastavení 3týdenní periodizace',
     settingsPeriodDesc: 'Vyber aktuální týden, nebo nastav přesné datum startu Cyklu 1.',
     nowIs: 'Právě mám:',
@@ -1890,8 +2113,10 @@ function createDefaultState() {
     timerDuration: 90,
     autoTimer: true,
     soundTimer: true,
+    nyMode: true,
     program: JSON.parse(JSON.stringify(DEFAULT_PROGRAM)),
     customExercises: {},
+    exerciseNotes: {},
     history: [],
     drafts: {},
     updatedAt: null
@@ -1909,8 +2134,10 @@ function loadState() {
       ...parsed,
       program: parsed.program || def.program,
       customExercises: parsed.customExercises || {},
+      exerciseNotes: parsed.exerciseNotes || {},
       history: Array.isArray(parsed.history) ? parsed.history : [],
       drafts: parsed.drafts || {},
+      nyMode: parsed.nyMode !== undefined ? parsed.nyMode : true,
       updatedAt: parsed.updatedAt || null
     };
   } catch (e) {
@@ -2018,11 +2245,13 @@ async function syncWithCloud(isFreshLogin = false, showFeedback = false) {
       // On manual login: merge local workouts so offline history is never lost
       const mergedHistory = mergeHistories(state.history, cloudState.history);
       const mergedCustom = { ...(cloudState.customExercises || {}), ...(state.customExercises || {}) };
+      const mergedNotes = { ...(cloudState.exerciseNotes || {}), ...(state.exerciseNotes || {}) };
       const base = cloudTs >= localTs ? cloudState : state;
       state = {
         ...createDefaultState(),
         ...base,
         customExercises: mergedCustom,
+        exerciseNotes: mergedNotes,
         history: mergedHistory,
         updatedAt: new Date().toISOString()
       };
@@ -2186,7 +2415,8 @@ let ui = {
   progressPhase: 'all',
   expandedHistoryId: null,
   editProgramDay: 1,
-  addExContext: null
+  addExContext: null,
+  editingNoteExId: null
 };
 
 /* Rest Timer State */
@@ -2395,6 +2625,89 @@ function renderCloudPill() {
   }
 }
 
+/* ===================== NEW YEAR MODE HELPERS ===================== */
+let nyBuilt = false;
+
+function buildNewYearDecor() {
+  if (nyBuilt) return;
+  nyBuilt = true;
+
+  const garland = document.getElementById('nyGarland');
+  if (garland) {
+    const colors = ['#ff5a00', '#facc15', '#f3f5f7', '#ef4444', '#fb923c'];
+    let bHtml = '';
+    for (let i = 0; i < 16; i++) {
+      const c = colors[i % colors.length];
+      const d = ((i * 0.37) % 2.4).toFixed(2);
+      bHtml += `<span class="ny-bulb" style="--bulb-c:${c}; --tw-d:${d}s;"></span>`;
+    }
+    garland.innerHTML = bHtml;
+  }
+
+  const snow = document.getElementById('nySnow');
+  if (snow) {
+    let fHtml = '';
+    for (let i = 0; i < 20; i++) {
+      const left = ((i * 17 + 7) % 98) + 1;
+      const size = 2.5 + (i % 4) * 1.1;
+      const dur = (9 + (i % 6) * 2.1).toFixed(1);
+      const delay = (-((i * 1.9) % 14)).toFixed(1);
+      const drift = ((i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 8));
+      const op = (0.32 + (i % 3) * 0.14).toFixed(2);
+      fHtml += `<span class="ny-flake" style="left:${left}%; width:${size}px; height:${size}px; --dur:${dur}s; --delay:${delay}s; --drift:${drift}px; --op:${op};"></span>`;
+    }
+    snow.innerHTML = fHtml;
+  }
+}
+
+function applyNewYearMode() {
+  const active = state.nyMode !== false;
+  if (active) buildNewYearDecor();
+  document.body.classList.toggle('ny-active', active);
+}
+
+function toggleNewYearMode(checked) {
+  state.nyMode = checked;
+  saveState();
+  applyNewYearMode();
+  renderCurrentView();
+}
+
+function getNewYearBannerHtml() {
+  if (state.nyMode === false) return '';
+  const tr = t();
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0 = Jan, 11 = Dec
+  const d = now.getDate();
+
+  if (m === 11) {
+    const nextYear = y + 1;
+    const daysToNy = Math.max(0, daysBetween(todayISO, `${nextYear}-01-01`));
+    const badge = daysToNy === 0
+      ? tr.nyHappyBadge
+      : (daysToNy === 1 ? tr.nyEve : `❄️ ${tr.nyDaysLeft} ${daysToNy} ${tr.nyDayShort}`);
+    return `
+      <div class="ny-banner">
+        <div>
+          <div class="ny-banner-title">🎄 ${tr.nyCountdownTitle}</div>
+          <div class="ny-banner-sub">${tr.nyCountdownSub}</div>
+        </div>
+        <div class="ny-banner-badge">${badge}</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="ny-banner">
+      <div>
+        <div class="ny-banner-title">${tr.nyHappyTitle}</div>
+        <div class="ny-banner-sub">${tr.nyHappySub}</div>
+      </div>
+      <div class="ny-banner-badge">${tr.nyHappyBadge}</div>
+    </div>
+  `;
+}
+
 function renderChrome() {
   const tr = t();
   document.getElementById('langRuBtn').classList.toggle('active', state.lang === 'ru');
@@ -2404,6 +2717,7 @@ function renderChrome() {
   document.getElementById('nav-progress').textContent = tr.nav.progress;
   document.getElementById('nav-settings').textContent = tr.nav.settings;
   renderCloudPill();
+  applyNewYearMode();
 }
 
 function renderCurrentView() {
@@ -2567,6 +2881,7 @@ function renderCalendar() {
   }
 
   container.innerHTML = `
+    ${getNewYearBannerHtml()}
     <div class="card">
       <div class="cal-nav">
         <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
@@ -2683,6 +2998,65 @@ function fillPreviousWeights(exIdx) {
     const prevSet = src.sets[i] || src.sets[src.sets.length - 1];
     if (prevSet && !s.w) s.w = prevSet.w;
   });
+  saveState();
+  renderGym();
+}
+
+function fillAllPreviousWeights() {
+  const tr = t();
+  const draft = ensureDraftForDate(ui.gymDate);
+  const info = getCycleInfo(ui.gymDate);
+  let filledExercises = 0;
+
+  draft.exercises.forEach(ex => {
+    const { samePhaseMatch, anyPhaseMatch } = getPreviousPerformance(ex.id, info.phase, ui.gymDate);
+    const src = samePhaseMatch || anyPhaseMatch;
+    if (!src) return;
+
+    let changed = false;
+    ex.sets.forEach((s, i) => {
+      const prevSet = src.sets[i] || src.sets[src.sets.length - 1];
+      if (prevSet && prevSet.w && !s.w) {
+        s.w = prevSet.w;
+        changed = true;
+      }
+    });
+    if (changed) filledExercises++;
+  });
+
+  if (filledExercises > 0) {
+    saveState();
+    renderGym();
+    showToast(`${tr.fillAllDone} (${filledExercises} ${tr.exCountShort})`);
+  } else {
+    showToast(tr.fillAllEmpty);
+  }
+}
+
+function toggleNoteEditor(exId) {
+  ui.editingNoteExId = (ui.editingNoteExId === exId) ? null : exId;
+  renderGym();
+  if (ui.editingNoteExId) {
+    setTimeout(() => {
+      const inp = document.getElementById('noteInput_' + ui.editingNoteExId);
+      if (inp) inp.focus();
+    }, 30);
+  }
+}
+
+function saveExerciseNote(exId) {
+  const tr = t();
+  const inp = document.getElementById('noteInput_' + exId);
+  const val = (inp ? inp.value : '').trim();
+  if (!state.exerciseNotes) state.exerciseNotes = {};
+  if (val) {
+    state.exerciseNotes[exId] = val;
+    showToast('⚙️ ' + tr.setupNoteSaved);
+  } else {
+    delete state.exerciseNotes[exId];
+    showToast(tr.setupNoteCleared);
+  }
+  ui.editingNoteExId = null;
   saveState();
   renderGym();
 }
@@ -2949,15 +3323,39 @@ function renderGym() {
 
     const prevMaxW = getHistoricalMaxWeight(ex.id, ui.gymDate);
     const hasSessionPr = prevMaxW > 0 && ex.sets.some(s => s.done && parseNum(s.w) > prevMaxW);
+    const setupNote = (state.exerciseNotes && state.exerciseNotes[ex.id]) ? state.exerciseNotes[ex.id] : '';
+    const isEditingNote = ui.editingNoteExId === ex.id;
+    let noteHtml = '';
+    if (isEditingNote) {
+      noteHtml = `
+        <div class="setup-note-edit">
+          <input class="text-input" id="noteInput_${esc(ex.id)}" type="text"
+            placeholder="${esc(tr.setupNotePlaceholder)}" value="${esc(setupNote)}"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();saveExerciseNote('${esc(ex.id)}');}">
+          <button class="btn btn-lime btn-sm" onclick="saveExerciseNote('${esc(ex.id)}')">OK</button>
+          <button class="icon-btn" onclick="toggleNoteEditor(null)">✕</button>
+        </div>
+      `;
+    } else if (setupNote) {
+      noteHtml = `
+        <div class="setup-note" onclick="toggleNoteEditor('${esc(ex.id)}')">
+          <span>⚙️ ${esc(setupNote)}</span>
+          <span class="muted" style="font-size:11px;">✎</span>
+        </div>
+      `;
+    }
+
     return `
       <div class="ex-card">
         <div class="ex-head">
           <div class="ex-name">${esc(getExerciseName(ex.id))}${hasSessionPr ? ` <span class="pr-badge">${tr.prTag}</span>` : ''}</div>
           <div class="ex-actions">
+            <button class="icon-btn ${setupNote ? 'has-note' : ''}" title="${esc(tr.setupNoteTitle)}" onclick="toggleNoteEditor('${esc(ex.id)}')">⚙</button>
             <button class="icon-btn" title="Technique" onclick="openTechModal('${esc(ex.id)}')">?</button>
             <button class="icon-btn" title="Remove" onclick="removeGymExercise(${exIdx})">✕</button>
           </div>
         </div>
+        ${noteHtml}
         ${prevHtml}
         <div class="sets-header">
           <div>${tr.setNum}</div>
@@ -2993,6 +3391,9 @@ function renderGym() {
       <select class="select-input" onchange="changeGymWorkoutDay(this.value)">
         ${dayOptions}
       </select>
+      <button class="btn btn-secondary btn-fill-all" onclick="fillAllPreviousWeights()">
+        ${tr.fillAllPrev}
+      </button>
 
       <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px;">
         <span class="muted">${tr.setsCompleted}</span>
@@ -3039,8 +3440,10 @@ function openTechModal(exId) {
     ? ex.cues[state.lang]
     : [];
   const cuesEl = document.getElementById('techCues');
-  cuesEl.innerHTML = cues.length
-    ? cues.map(c => `<li>${esc(c)}</li>`).join('')
+  const savedNote = (state.exerciseNotes && state.exerciseNotes[exId]) ? state.exerciseNotes[exId] : '';
+  const noteItem = savedNote ? `<li style="color:var(--lime); font-weight:700;">⚙️ ${esc(tr.setupNoteTitle)}: ${esc(savedNote)}</li>` : '';
+  cuesEl.innerHTML = (noteItem || cues.length)
+    ? noteItem + cues.map(c => `<li>${esc(c)}</li>`).join('')
     : `<li class="muted">—</li>`;
 
   const ytQuery = encodeURIComponent(ex.yt || getExerciseName(exId) + ' technique');
@@ -3474,6 +3877,15 @@ function renderSettings() {
         <button class="btn ${state.lang === 'ru' ? 'btn-lime' : 'btn-secondary'}" onclick="setLang('ru')">Русский (RU)</button>
         <button class="btn ${state.lang === 'cz' ? 'btn-lime' : 'btn-secondary'}" onclick="setLang('cz')">Čeština (CZ)</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:10px;">🎄 ${tr.nyTitle}</div>
+      <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer;">
+        <input type="checkbox" style="width:18px; height:18px; accent-color:var(--lime);"
+          ${state.nyMode !== false ? 'checked' : ''} onchange="toggleNewYearMode(this.checked)">
+        <span>${tr.nyToggle}</span>
+      </label>
     </div>
 
     <div class="card">
