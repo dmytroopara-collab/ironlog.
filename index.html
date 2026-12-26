@@ -1222,6 +1222,44 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
+    /* Festive Calendar Card Background (active only in New Year mode) */
+    .cal-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.ny-active .cal-card {
+      background:
+        radial-gradient(circle at 88% 8%, rgba(255, 90, 0, 0.14) 0%, transparent 46%),
+        radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.10) 0%, transparent 48%),
+        linear-gradient(180deg, #181d27 0%, #141821 58%, #12161e 100%);
+      border-color: rgba(255, 90, 0, 0.26);
+    }
+
+    .cal-ny-bg {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.ny-active .cal-ny-bg {
+      display: block;
+    }
+
+    .cal-card > *:not(.cal-ny-bg) {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.ny-active .cal-card .cal-legend {
+      background: rgba(26, 31, 41, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
   </style>
 </head>
 <body>
@@ -2880,9 +2918,79 @@ function renderCalendar() {
     `;
   }
 
+  const calNyBgSvg = `
+    <svg class="cal-ny-bg" viewBox="0 0 360 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="nyGlowOrange" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff5a00" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ff5a00" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="nyGlowGold" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#facc15" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="nyHillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#0d0f12" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Soft festive bokeh lights -->
+      <circle cx="315" cy="48" r="56" fill="url(#nyGlowOrange)"/>
+      <circle cx="52" cy="78" r="46" fill="url(#nyGlowGold)"/>
+      <circle cx="290" cy="185" r="38" fill="url(#nyGlowGold)"/>
+
+      <!-- Tiny twinkling stars -->
+      <g fill="#f3f5f7" opacity="0.26">
+        <circle cx="38" cy="34" r="1.4"/>
+        <circle cx="118" cy="24" r="1.1"/>
+        <circle cx="236" cy="30" r="1.3"/>
+        <circle cx="332" cy="88" r="1.2"/>
+        <circle cx="22" cy="148" r="1.1"/>
+      </g>
+
+      <!-- Delicate geometric snowflake watermark -->
+      <g transform="translate(298, 128) scale(1.15)" stroke="#f3f5f7" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.09">
+        <line x1="0" y1="-38" x2="0" y2="38"/>
+        <line x1="-33" y1="-19" x2="33" y2="19"/>
+        <line x1="-33" y1="19" x2="33" y2="-19"/>
+        <polyline points="-7,-27 0,-20 7,-27"/>
+        <polyline points="-7,27 0,20 7,27"/>
+        <polyline points="-27,-8 -18,-10 -20,-19"/>
+        <polyline points="27,8 18,10 20,19"/>
+        <polyline points="20,-19 18,-10 27,-8"/>
+        <polyline points="-20,19 -18,10 -27,8"/>
+        <circle cx="0" cy="0" r="7"/>
+      </g>
+
+      <!-- Smaller snowflake on the left -->
+      <g transform="translate(46, 224) scale(0.62)" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.10">
+        <line x1="0" y1="-34" x2="0" y2="34"/>
+        <line x1="-29" y1="-17" x2="29" y2="17"/>
+        <line x1="-29" y1="17" x2="29" y2="-17"/>
+        <circle cx="0" cy="0" r="6"/>
+      </g>
+
+      <!-- Subtle winter pine silhouettes along bottom edge -->
+      <g fill="#0b0e14" opacity="0.55">
+        <polygon points="18,382 32,334 46,382"/>
+        <polygon points="40,384 58,318 76,384"/>
+        <polygon points="70,386 84,344 98,386"/>
+        <polygon points="272,386 287,340 302,386"/>
+        <polygon points="296,384 316,314 336,384"/>
+        <polygon points="328,384 344,338 360,384"/>
+      </g>
+
+      <!-- Soft snowy hills along bottom edge -->
+      <path d="M0,376 Q85,356 175,374 T360,368 L360,400 L0,400 Z" fill="url(#nyHillGrad)"/>
+      <path d="M0,376 Q85,356 175,374 T360,368" fill="none" stroke="#f3f5f7" stroke-opacity="0.14" stroke-width="1.2"/>
+    </svg>
+  `;
+
   container.innerHTML = `
     ${getNewYearBannerHtml()}
-    <div class="card">
+    <div class="card cal-card">
+      ${calNyBgSvg}
       <div class="cal-nav">
         <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
         <div style="text-align:center;">
