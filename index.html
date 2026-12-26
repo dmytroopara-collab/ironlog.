@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
- <meta name="apple-mobile-web-app-title" content="FERROSET">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FERROSET">
   <meta name="theme-color" content="#0d0f12">
   <title>FERROSET</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=4">
   <link rel="shortcut icon" type="image/png" href="favicon-32x32.png?v=4">
-  <link rel="icon" href="favicon.ico?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -77,18 +77,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 19px;
-      letter-spacing: -0.3px;
+      min-width: 0;
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--lime);
-      box-shadow: 0 0 10px var(--lime);
+    .brand-logo {
+      height: 22px;
+      width: auto;
+      max-width: 185px;
+      object-fit: contain;
+      display: block;
     }
 
     .topbar-right {
@@ -977,8 +974,7 @@
   <!-- Top Header -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <span>FERROSET</span>
+      <img class="brand-logo" src="data:image/png;base64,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" alt="FERROSET">
     </div>
     <div class="topbar-right">
       <button class="cloud-pill" id="cloudPill" onclick="goToCloudSettings()">☁️</button>
@@ -3097,7 +3093,7 @@ function exportBackup() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `ironlog-backup-${todayISO}.json`;
+  a.download = `ferroset-backup-${todayISO}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
